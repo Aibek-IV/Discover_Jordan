@@ -1,0 +1,748 @@
+@import "tailwindcss";
+
+/* Class-based dark mode, driven by next-themes (`<html class="dark">`). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+ * Semantic palette tokens
+ * ------------------------------------------------------------------ */
+
+/* Light — "Jordan Daytime" */
+:root {
+  --background: #faf7f2; /* warm sandstone */
+  --surface: #ffffff; /* cards & header */
+  --primary: #b84a27; /* Petra terracotta */
+  --primary-foreground: #ffffff;
+  --secondary: #4a6b46; /* Ajloun olive */
+  --text: #26211e;
+  --muted: #6b625b;
+  --border: #e8e0d5;
+  --shadow: 38 33 30; /* rgb channels for warm shadows */
+
+  /* Hero desert horizon — sunny daytime Wadi Rum */
+  --desert-glow: #ffe5b4;
+  --desert-glow-opacity: 0.6;
+  --desert-jebel-shade-top: #e2bc9b;
+  --desert-jebel-shade-bottom: #f0dac3;
+  --desert-jebel-sun-top: #fce6c4;
+  --desert-jebel-sun-bottom: #eecaa4;
+  --desert-jebel-far-top: #ead0b5;
+  --desert-jebel-far-bottom: #f6e6d4;
+  --desert-mist: #fcf2e3;
+  --desert-mid-sun-top: #f7d7a8;
+  --desert-mid-sun-bottom: #e9b680;
+  --desert-mid-shadow-top: #dc9b69;
+  --desert-mid-shadow-bottom: #e7b17d;
+  --desert-near-sun-1: #f2c18c;
+  --desert-near-sun-2: #e6aa71;
+  --desert-near-sun-3: #df9f66;
+  --desert-near-shadow-top: #cb8252;
+  --desert-near-shadow-bottom: #dd9a66;
+  --desert-apron-top: #ebb47d;
+  --desert-apron-bottom: #f3cfa7;
+  --desert-rim-bright: #fff8e3;
+  --desert-rim-mid: #fde4b4;
+  --desert-rim-opacity: 0.85;
+  --camel-coat-top: #b86638;
+  --camel-coat-bottom: #8a4623;
+  --camel-far: #693319;
+  --camel-highlight: #eba26a;
+
+  color-scheme: light;
+}
+
+/* Dark — "Wadi Rum Night" */
+.dark {
+  --background: #111622; /* deep night blue */
+  --surface: #1b2232;
+  --primary: #e87a54; /* sunset coral */
+  --primary-foreground: #111622; /* dark text on coral for WCAG contrast */
+  --secondary: #7fa677; /* soft olive */
+  --text: #f5f0e8;
+  --muted: #9ca6b8;
+  --border: #2a3347;
+  --shadow: 0 0 0;
+
+  /* Hero desert horizon — moonlit Wadi Rum sandstone at night */
+  --desert-glow: #e8dcc6;
+  --desert-glow-opacity: 0.16;
+  --desert-jebel-shade-top: #262638;
+  --desert-jebel-shade-bottom: #1d2030;
+  --desert-jebel-sun-top: #5e4b45;
+  --desert-jebel-sun-bottom: #3a323a;
+  --desert-jebel-far-top: #373241;
+  --desert-jebel-far-bottom: #232536;
+  --desert-mist: #161d2e;
+  --desert-mid-sun-top: #84624a;
+  --desert-mid-sun-bottom: #584139;
+  --desert-mid-shadow-top: #382c33;
+  --desert-mid-shadow-bottom: #252332;
+  --desert-near-sun-1: #966d50;
+  --desert-near-sun-2: #735341;
+  --desert-near-sun-3: #4d3a37;
+  --desert-near-shadow-top: #463134;
+  --desert-near-shadow-bottom: #292433;
+  --desert-apron-top: #5f4539;
+  --desert-apron-bottom: #302835;
+  --desert-rim-bright: #f5ecda;
+  --desert-rim-mid: #d6ba9a;
+  --desert-rim-opacity: 0.55;
+  --camel-coat-top: #785440;
+  --camel-coat-bottom: #4c352e;
+  --camel-far: #352424;
+  --camel-highlight: #f5ecda;
+
+  color-scheme: dark;
+}
+
+/* Expose tokens as Tailwind utilities: bg-surface, text-muted, border-border … */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+
+  --shadow-soft: 0 1px 2px rgb(var(--shadow) / 0.04),
+    0 8px 24px -12px rgb(var(--shadow) / 0.18);
+  --shadow-lift: 0 2px 4px rgb(var(--shadow) / 0.06),
+    0 20px 40px -16px rgb(var(--shadow) / 0.28);
+}
+
+/* ------------------------------------------------------------------
+ * Base
+ * ------------------------------------------------------------------ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Keep anchored sections clear of the sticky header */
+    scroll-padding-top: 5rem;
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--primary) 25%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Night sky (dark-mode hero): crescent moon, twinkling & shooting stars
+ * ------------------------------------------------------------------ */
+@layer components {
+  .night-sky {
+    position: absolute;
+    inset: 0;
+    z-index: -10;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      #0c101b 0%,
+      var(--background) 56%,
+      #172033 88%,
+      var(--background) 100%
+    );
+  }
+
+  /* Crescent moon — anchored at the exact same sky coordinates as .sun */
+  .moon {
+    position: absolute;
+    top: 21%;
+    right: 18%;
+    width: 0;
+    height: 0;
+  }
+
+  /* Ring-free moonlight wash (`closest-side` reaches transparent before edge) */
+  .moon__halo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    translate: -50% -50%;
+    width: min(460px, 95vw);
+    aspect-ratio: 1;
+    background: radial-gradient(
+      circle closest-side,
+      rgb(245 236 214 / 0.2) 0%,
+      rgb(235 224 202 / 0.09) 30%,
+      rgb(190 202 226 / 0.035) 58%,
+      transparent 90%
+    );
+    animation: moon-glow 8s ease-in-out infinite;
+  }
+
+  .moon__svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    translate: -50% -50%;
+    width: clamp(50px, 4.6vw, 68px);
+    height: auto;
+    overflow: visible;
+    filter:
+      drop-shadow(0 0 8px rgb(255 246 222 / 0.55))
+      drop-shadow(0 0 22px rgb(245 228 192 / 0.26));
+  }
+
+  .star {
+    position: absolute;
+    border-radius: 9999px;
+    background-color: var(--text);
+    box-shadow: 0 0 4px 0 color-mix(in srgb, var(--text) 65%, transparent);
+    opacity: 0.3;
+    animation: twinkle var(--duration, 4s) ease-in-out var(--delay, 0s)
+      infinite;
+    will-change: opacity, transform;
+  }
+
+  /* A few stars carry the sunset-coral accent for palette harmony */
+  .star--warm {
+    background-color: var(--primary);
+    box-shadow: 0 0 6px 1px color-mix(in srgb, var(--primary) 70%, transparent);
+  }
+
+  /* Wrapper sets the start point & direction; the trail travels inside it */
+  .shooting-star {
+    position: absolute;
+    width: var(--length, 140px);
+    height: 1.5px;
+    transform: rotate(var(--angle, 145deg));
+    transform-origin: left center;
+  }
+
+  .shooting-star__trail {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      color-mix(in srgb, var(--primary) 45%, transparent) 55%,
+      var(--text)
+    );
+    transform-origin: right center;
+    opacity: 0;
+    animation: shooting-star var(--duration, 12s) cubic-bezier(0.4, 0, 0.6, 1)
+      var(--delay, 0s) infinite;
+    will-change: opacity, transform;
+  }
+
+  /* Glowing head */
+  .shooting-star__trail::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -1px;
+    width: 3px;
+    height: 3px;
+    margin-top: -1.5px;
+    border-radius: 9999px;
+    background-color: var(--text);
+    box-shadow:
+      0 0 6px 2px color-mix(in srgb, var(--text) 60%, transparent),
+      0 0 14px 4px color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .moon__halo {
+      animation: none;
+    }
+    .star {
+      animation: none;
+      opacity: var(--peak, 0.8);
+    }
+    .shooting-star {
+      display: none;
+    }
+  }
+}
+
+@keyframes moon-glow {
+  0%,
+  100% {
+    opacity: 0.88;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: var(--peak, 1);
+    transform: scale(1);
+  }
+}
+
+/* Visible only during the first ~10% of each cycle → long calm gaps */
+@keyframes shooting-star {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scaleX(0.25);
+  }
+  2% {
+    opacity: 1;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  11% {
+    opacity: 0;
+    transform: translateX(var(--travel, 480px)) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(var(--travel, 480px)) scaleX(1);
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Day sky (light-mode hero): sun rays, drifting clouds, desert dunes
+ * ------------------------------------------------------------------ */
+@layer components {
+  .day-sky {
+    position: absolute;
+    inset: 0;
+    z-index: -10;
+    overflow: hidden;
+    pointer-events: none;
+    /* soft morning sky → warm desert horizon haze → page sandstone */
+    background: linear-gradient(
+      to bottom,
+      #e3eef0 0%,
+      #f2ede4 46%,
+      #f9eedd 78%,
+      #fbe9cf 92%,
+      var(--background) 100%
+    );
+  }
+
+  /* Zero-size anchor at the sun's centre; children centre on it */
+  .sun {
+    position: absolute;
+    top: 21%;
+    right: 18%;
+    width: 0;
+    height: 0;
+  }
+
+  .sun__halo,
+  .sun__rays,
+  .sun__core {
+    position: absolute;
+    left: 0;
+    top: 0;
+    translate: -50% -50%;
+  }
+
+  /* Wide atmospheric sky wash — `closest-side` reaches transparent before edge (no ring) */
+  .sun__halo {
+    width: min(680px, 130vw);
+    aspect-ratio: 1;
+    background: radial-gradient(
+      circle closest-side,
+      rgb(255 236 188 / 0.44) 0%,
+      rgb(253 218 150 / 0.22) 32%,
+      rgb(252 206 132 / 0.08) 60%,
+      transparent 90%
+    );
+  }
+
+  /* Soft, blurred organic sunbeams — feathered in & out so no circular boundary forms */
+  .sun__rays {
+    width: min(1160px, 205vw);
+    aspect-ratio: 1;
+    background: conic-gradient(
+      from 12deg,
+      rgb(252 210 136 / 0) 0deg,
+      rgb(253 218 148 / 0.22) 12deg,
+      rgb(252 210 136 / 0) 28deg,
+      rgb(252 210 136 / 0) 46deg,
+      rgb(253 222 156 / 0.14) 56deg,
+      rgb(252 210 136 / 0) 68deg,
+      rgb(252 210 136 / 0) 84deg,
+      rgb(252 212 138 / 0.24) 102deg,
+      rgb(252 210 136 / 0) 122deg,
+      rgb(252 210 136 / 0) 140deg,
+      rgb(253 222 158 / 0.13) 150deg,
+      rgb(252 210 136 / 0) 164deg,
+      rgb(252 210 136 / 0) 180deg,
+      rgb(253 216 142 / 0.28) 204deg,
+      rgb(252 210 136 / 0) 228deg,
+      rgb(252 210 136 / 0) 244deg,
+      rgb(253 220 152 / 0.18) 258deg,
+      rgb(252 210 136 / 0) 274deg,
+      rgb(252 210 136 / 0) 292deg,
+      rgb(253 216 144 / 0.2) 310deg,
+      rgb(252 210 136 / 0) 328deg,
+      rgb(252 210 136 / 0) 340deg,
+      rgb(253 222 156 / 0.12) 350deg,
+      rgb(252 210 136 / 0) 360deg
+    );
+    filter: blur(8px);
+    -webkit-mask-image: radial-gradient(
+      circle closest-side,
+      transparent 3%,
+      rgb(0 0 0 / 0.72) 15%,
+      rgb(0 0 0 / 0.28) 44%,
+      rgb(0 0 0 / 0.08) 68%,
+      transparent 88%
+    );
+    mask-image: radial-gradient(
+      circle closest-side,
+      transparent 3%,
+      rgb(0 0 0 / 0.72) 15%,
+      rgb(0 0 0 / 0.28) 44%,
+      rgb(0 0 0 / 0.08) 68%,
+      transparent 88%
+    );
+    animation: sun-rays-spin 220s linear infinite;
+  }
+
+  /* Finer counter-drifting shimmer filaments near the sun */
+  .sun__rays--inner {
+    width: min(500px, 90vw);
+    background: conic-gradient(
+      from 40deg,
+      rgb(255 240 198 / 0) 0deg,
+      rgb(255 240 198 / 0.24) 15deg,
+      rgb(255 240 198 / 0) 34deg,
+      rgb(255 240 198 / 0) 68deg,
+      rgb(255 240 198 / 0.17) 82deg,
+      rgb(255 240 198 / 0) 98deg,
+      rgb(255 240 198 / 0) 132deg,
+      rgb(255 240 198 / 0.25) 152deg,
+      rgb(255 240 198 / 0) 172deg,
+      rgb(255 240 198 / 0) 208deg,
+      rgb(255 240 198 / 0.18) 224deg,
+      rgb(255 240 198 / 0) 242deg,
+      rgb(255 240 198 / 0) 276deg,
+      rgb(255 240 198 / 0.22) 298deg,
+      rgb(255 240 198 / 0) 320deg,
+      rgb(255 240 198 / 0) 360deg
+    );
+    filter: blur(5px);
+    -webkit-mask-image: radial-gradient(
+      circle closest-side,
+      transparent 5%,
+      rgb(0 0 0 / 0.6) 20%,
+      rgb(0 0 0 / 0.22) 50%,
+      transparent 86%
+    );
+    mask-image: radial-gradient(
+      circle closest-side,
+      transparent 5%,
+      rgb(0 0 0 / 0.6) 20%,
+      rgb(0 0 0 / 0.22) 50%,
+      transparent 86%
+    );
+    animation: sun-rays-spin 260s linear infinite reverse;
+  }
+
+  /*
+   * Unified, ring-free radiant sun:
+   * One continuous `closest-side` gradient from a compact incandescent heart
+   * (~38–46px) through a feathered golden limb & corona to full transparency,
+   * with zero box-shadow and zero border-radius clipping.
+   */
+  .sun__core {
+    width: clamp(170px, 17vw, 240px);
+    aspect-ratio: 1;
+    background: radial-gradient(
+      circle closest-side,
+      #fffef9 0%,
+      #fffbe8 10%,
+      #fff1c2 16%,
+      rgb(254 226 158 / 0.68) 23%,
+      rgb(253 212 136 / 0.36) 33%,
+      rgb(252 202 124 / 0.15) 48%,
+      rgb(252 196 116 / 0.05) 68%,
+      transparent 90%
+    );
+    animation: sun-glow 7s ease-in-out infinite;
+  }
+
+  /* Clouds drift left → right across the hero */
+  .cloud {
+    position: absolute;
+    left: 0;
+    top: var(--top);
+    width: var(--width);
+    opacity: var(--opacity, 0.85);
+    animation: cloud-drift var(--duration, 120s) linear var(--delay, 0s)
+      infinite;
+    will-change: transform;
+  }
+
+  .cloud svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    fill: #ffffff;
+    filter: drop-shadow(0 8px 14px rgb(184 74 39 / 0.07));
+    animation: cloud-float 9s ease-in-out infinite;
+  }
+
+  .desert {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: -5;
+    width: 100%;
+    height: min(clamp(86px, 7.8vw, 165px), 14.5vh);
+    pointer-events: none;
+  }
+
+  .desert__glow {
+    opacity: var(--desert-glow-opacity);
+  }
+
+  .desert__rim {
+    opacity: var(--desert-rim-opacity);
+  }
+
+  /* Desert camel animations (daytime slow walk & nighttime sleep + zzz) */
+  .camel-static {
+    display: none;
+  }
+
+  .camel__leg,
+  .camel__neck,
+  .camel__tail,
+  .camel-sleep__breath,
+  .camel-zzz {
+    transform-origin: 0 0;
+  }
+
+  .camel__leg {
+    animation: camel-step 1.35s ease-in-out infinite;
+  }
+  .camel__leg--fr {
+    animation-delay: 0s;
+  }
+  .camel__leg--fl {
+    animation-delay: -0.675s;
+  }
+  .camel__leg--bl {
+    animation-delay: -0.22s;
+  }
+  .camel__leg--br {
+    animation-delay: -0.9s;
+  }
+
+  .camel__neck {
+    animation: camel-bob 1.35s ease-in-out infinite;
+  }
+
+  .camel__tail {
+    animation: camel-tail 2.4s ease-in-out infinite;
+  }
+
+  .camel-sleep__breath {
+    animation: camel-breath 4.2s ease-in-out infinite;
+  }
+
+  .camel-zzz {
+    fill: var(--text);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-style: italic;
+    opacity: 0;
+    animation: camel-zzz 4.8s ease-in-out var(--zzz-delay, 0s) infinite;
+  }
+
+  /* Subtle sun-lit sand motes drifting gently above the dune crests */
+  .sand-mote {
+    position: absolute;
+    bottom: var(--bottom);
+    left: var(--left);
+    width: var(--size, 2.5px);
+    height: var(--size, 2.5px);
+    border-radius: 9999px;
+    background-color: #fff2d2;
+    box-shadow: 0 0 6px 1px rgb(242 166 90 / 0.55);
+    opacity: 0;
+    animation: sand-shimmer var(--duration, 8s) ease-in-out var(--delay, 0s)
+      infinite;
+    will-change: opacity, transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sun__rays,
+    .sun__core,
+    .cloud svg {
+      animation: none;
+    }
+    .cloud {
+      animation: none;
+      transform: translateX(var(--x-static, 10vw));
+    }
+    .sand-mote {
+      display: none;
+    }
+    .camel-motion {
+      display: none;
+    }
+    .camel-static {
+      display: inline;
+    }
+    .camel__leg,
+    .camel__neck,
+    .camel__tail,
+    .camel-sleep__breath {
+      animation: none;
+    }
+    .camel-zzz {
+      animation: none;
+      opacity: 0.7;
+      transform: translate(6px, -14px);
+    }
+  }
+}
+
+@keyframes sun-rays-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sun-glow {
+  0%,
+  100% {
+    opacity: 0.93;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(100vw);
+  }
+}
+
+@keyframes cloud-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes sand-shimmer {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.7);
+  }
+  45% {
+    opacity: 0.6;
+  }
+  85% {
+    opacity: 0;
+    transform: translate(18px, -10px) scale(1);
+  }
+}
+
+@keyframes camel-step {
+  0%,
+  100% {
+    transform: rotate(-17deg);
+  }
+  50% {
+    transform: rotate(17deg);
+  }
+}
+
+@keyframes camel-bob {
+  0%,
+  100% {
+    transform: rotate(-1.8deg);
+  }
+  50% {
+    transform: rotate(2.2deg);
+  }
+}
+
+@keyframes camel-tail {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes camel-breath {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.045);
+  }
+}
+
+@keyframes camel-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.55);
+  }
+  22% {
+    opacity: 0.9;
+  }
+  65% {
+    opacity: 0.65;
+    transform: translate(5px, -18px) scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(11px, -32px) scale(1.12);
+  }
+}
